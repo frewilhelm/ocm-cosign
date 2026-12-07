@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Fails unless <binary> was built with the CMVP-certified Go Cryptographic Module
-# of the active toolchain, FIPS mode on by default, and CGO disabled.
+# Fails unless <binary> was built with the Go Cryptographic Module selected by
+# GOFIPS140, FIPS mode on by default, and CGO disabled.
 set -euo pipefail
 
 bin="${1:?usage: verify-fips.sh <binary>}"
-# Compare against the toolchain's certified.txt so a Go bump that ships a newer
-# certified module is picked up without editing this script.
-want="$(cat "$(go env GOROOT)/lib/fips140/certified.txt")"
+pin="${GOFIPS140:?GOFIPS140 must be set to the module the binary was built with}"
+# Resolve GOFIPS140 like the go command does: an alias (certified) or a version
+# with a re-sealed snapshot (v1.26.0) is a <name>.txt that names the snapshot,
+# and that name is what the build information records.
+want="$pin"
+alias_file="$(go env GOROOT)/lib/fips140/${pin}.txt"
+if [ -f "$alias_file" ]; then
+  want="$(cat "$alias_file")"
+fi
 info="$(go version -m "$bin")"
 
 tab=$'\t'
@@ -17,7 +23,7 @@ godebug="$(grep -E "^${tab}build${tab}DefaultGODEBUG=" <<<"$info" | cut -d= -f2-
 tr ',' '\n' <<<"$godebug" | grep -qxF 'fips140=on' || ok=false
 
 if [ "$ok" != true ]; then
-  echo "::error::${bin} is not a certified FIPS build (expected GOFIPS140=${want})"
+  echo "::error::${bin} is not the expected FIPS build (expected GOFIPS140=${want}, fips140=on, CGO_ENABLED=0)"
   exit 1
 fi
 echo "${bin}: GOFIPS140=${want}, fips140=on, CGO_ENABLED=0"

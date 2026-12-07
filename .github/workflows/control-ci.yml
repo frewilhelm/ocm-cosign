@@ -53,7 +53,8 @@ jobs:
       - name: Build and verify FIPS binary
         working-directory: work
         env:
-          GOFIPS140: certified
+          # Same module as overlay/.github/workflows/ocm-ci.yml, see the comment there.
+          GOFIPS140: v1.26.0
           # Go stamps the main module version from VCS, and release-utils prefers
           # it over the gitVersion ldflag; without VCS stamping GIT_VERSION wins.
           GOFLAGS: -buildvcs=false
@@ -122,7 +123,7 @@ jobs:
       - name: Run end-to-end tests
         working-directory: work
         env:
-          GOFIPS140: certified
+          GOFIPS140: v1.26.0
           GOTOOLCHAIN: local
         run: .github/ocm/e2e.sh run "${RUNNER_TEMP}/sigstore-images.tar"
       - name: Export sigstore service images

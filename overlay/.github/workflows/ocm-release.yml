@@ -365,7 +365,7 @@ jobs:
             echo
             echo "---"
             echo
-            echo "FIPS 140-3 build of upstream [${BASE}](https://github.com/sigstore/cosign/releases/tag/${BASE}) with the CMVP-certified Go Cryptographic Module ${FIPS_MODULE} (GOFIPS140=certified, CGO disabled)."
+            echo "FIPS 140-3 build of upstream [${BASE}](https://github.com/sigstore/cosign/releases/tag/${BASE}) with the CMVP-certified Go Cryptographic Module ${FIPS_MODULE} (CGO disabled)."
             echo
             echo "Image: \`${IMAGE}:${IMAGE_TAG}@${DIGEST}\`"
             echo

@@ -190,7 +190,7 @@ the patch there unless that tag already contains the fix.
 
 ## FIPS-only unit test failures
 
-If a unit test fails under `GOFIPS140=certified` but passes with
+If a unit test fails under `GOFIPS140=v1.26.0` but passes with
 `GOFIPS140=off` on the same commit, add it to `FIPS_SKIP_TESTS` (a `go test -skip`
 regex) in `overlay/.github/ocm/.env`. Never skip e2e failures: they mean the
 shipped binary is broken for that feature.

@@ -7,8 +7,8 @@
 [![Security PRs](https://img.shields.io/github/issues-pr/open-component-model/cosign/security?label=open%20security%20PRs)](https://github.com/open-component-model/cosign/pulls?q=is%3Apr+is%3Aopen+label%3Asecurity)
 
 This fork of [sigstore/cosign](https://github.com/sigstore/cosign) publishes
-FIPS 140-3 builds of cosign: built with `GOFIPS140=certified` (the CMVP-certified
-Go Cryptographic Module of the pinned Go toolchain, `fips140=on` by default) and
+FIPS 140-3 builds of cosign: built with `GOFIPS140=v1.26.0` (the CMVP-certified
+Go Cryptographic Module v1.26.0, `fips140=on` by default) and
 `CGO_ENABLED=0`. Only the highest maintenance branch is maintained, and only with Go module
 security fixes and Go toolchain updates; upstream sources are modified only for security fixes
 upstream has not released yet ([security patches](docs/maintenance.md#security-patches)).

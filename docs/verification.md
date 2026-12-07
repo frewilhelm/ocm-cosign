@@ -30,9 +30,13 @@ gh attestation verify cosign-linux-amd64 --repo open-component-model/cosign
 go version -m cosign-linux-amd64 | grep -E 'GOFIPS140=|fips140=on|CGO_ENABLED=0'
 ```
 
-All three must appear. `GOFIPS140=certified` selects the CMVP-certified Go Cryptographic
-Module of the pinned toolchain (named in the release notes), and `fips140=on` makes it the
-default at run time.
+All three must appear. The builds set `GOFIPS140=v1.26.0`, the Go Cryptographic Module with
+[CMVP Certificate #5581](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581);
+the build information shows the exact module the toolchain linked, `GOFIPS140=v1.26.0-cd900eea`
+(also named in the release notes), and `fips140=on` makes it the default at run time. The
+version is pinned because Go moves its `certified` alias only with major releases. Releases
+up to `v3.1.6+ocm.3` were built with `GOFIPS140=certified` and show
+`GOFIPS140=v1.0.0-c2097c7c` (CMVP Certificate #5247).
 
 ## Image provenance
 
@@ -113,7 +117,7 @@ built. For a current view, re-scan the release's source with the settings of a t
 
 ```bash
 git checkout vX.Y.Z+ocm.N
-CGO_ENABLED=0 GOFIPS140=certified GOOS=linux GOARCH=amd64 \
+CGO_ENABLED=0 GOFIPS140=v1.26.0 GOOS=linux GOARCH=amd64 \
   go run golang.org/x/vuln/cmd/govulncheck@latest -format openvex ./cmd/cosign
 ```
 

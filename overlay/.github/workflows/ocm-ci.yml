@@ -16,7 +16,7 @@ on:
         required: false
     outputs:
       fips-module:
-        description: CMVP-certified Go Cryptographic Module the binaries were built with
+        description: Go Cryptographic Module the binaries were built with, from their build information
         value: ${{ jobs.build.outputs.fips-module }}
   workflow_dispatch:
 
@@ -24,7 +24,11 @@ permissions:
   contents: read
 
 env:
-  GOFIPS140: certified
+  # Go Cryptographic Module v1.26.0, CMVP Certificate #5581. Pinned because Go moves the
+  # "certified" alias only with major releases (to v1.26.0 in Go 1.28). The certified build
+  # of v1.26.0 needs GO_VERSION 1.27.5 or later; earlier Go 1.27 releases contain an earlier
+  # iteration of it. Same value in .github/workflows/control-ci.yml on main.
+  GOFIPS140: v1.26.0
   GOTOOLCHAIN: local
 
 # Each job keeps its own Go build cache: a shared key is saved by whichever job finishes
@@ -167,7 +171,8 @@ jobs:
             mv cosign "$out"
             .github/ocm/verify-fips.sh "$out"
           done
-          echo "fips-module=$(cat "$(go env GOROOT)/lib/fips140/certified.txt")" >> "$GITHUB_OUTPUT"
+          # verify-fips.sh checked every binary against the same value.
+          echo "fips-module=$(go version -m dist/cosign-linux-arm64 | sed -n 's/^\tbuild\tGOFIPS140=//p')" >> "$GITHUB_OUTPUT"
       - name: Run native binary
         run: dist/cosign-linux-arm64 version
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
